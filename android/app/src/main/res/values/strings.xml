@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">To-do</string>
+    <string name="new_title">New to-do</string>
+    <string name="add">Add</string>
+    <string name="empty_list">Nothing to do.</string>
+    <string name="delete">Delete</string>
+    <string name="delete_done">Delete done</string>
+    <plurals name="delete_done_question">
+        <item quantity="one">Delete %1$d done to-do?</item>
+        <item quantity="other">Delete %1$d done to-dos?</item>
+    </plurals>
+    <string name="delete_done_warning">This deletes from every device and cannot be undone.</string>
+    <string name="rename">Rename</string>
+    <string name="add_due_date">Add due date</string>
+    <string name="due">Due %1$s</string>
+    <string name="overdue">Overdue · %1$s</string>
+    <string name="remove_due_date">Remove date</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="invalid_title">Enter 1 to 200 characters.</string>
+    <string name="sync_failed">Could not sync. Your changes are kept and will be sent later.</string>
+</resources>

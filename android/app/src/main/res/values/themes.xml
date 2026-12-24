@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What is behind the first frame. The colors of the screen itself come from Compose. -->
+<resources>
+    <style name="Theme.Todo" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
