@@ -1,0 +1,25 @@
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Server database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Android
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+
+# Claude Code: personal settings stay out, shared ones stay in
+.claude/settings.local.json
+CLAUDE.local.md
