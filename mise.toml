@@ -1,0 +1,52 @@
+[tools]
+java = "temurin-25"
+python = "3.15"
+uv = "0.13"
+
+[env]
+UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
+
+[tasks.check]
+description = "Check the rules between the layers that the build cannot (seconds)"
+run = "python tools/check.py"
+
+[tasks."check:test"]
+description = "Test the check itself: every rule must catch a planted violation"
+run = "python -m unittest discover -s tools -v"
+
+[tasks."test:server"]
+description = "Server tests: the title rule and the scenarios S1–S11"
+dir = "server"
+run = "uv run pytest -q"
+
+[tasks."test:api"]
+description = "Start the server on an empty database and run spec/api-tests against it over HTTP"
+run = "python tools/api_test.py"
+
+[tasks."test:app"]
+description = "App tests: domain, the scenarios A1–A12, and the screen state"
+dir = "android"
+run = "./gradlew test"
+run_windows = "gradlew.bat test"
+
+[tasks."build:app"]
+description = "Build the app"
+dir = "android"
+run = "./gradlew :app:assembleDebug"
+run_windows = "gradlew.bat :app:assembleDebug"
+
+[tasks.serve]
+description = "Run the server on http://127.0.0.1:8000 (database: server/todo.db, or TODO_DB; port: PORT)"
+dir = "server"
+run = "uv run todo-server"
+
+[tasks.ci]
+description = "Everything CI runs"
+run = [
+    { task = "check" },
+    { task = "check:test" },
+    { task = "test:server" },
+    { task = "test:api" },
+    { task = "test:app" },
+    { task = "build:app" },
+]

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">할 일</string>
+    <string name="new_title">새 할 일</string>
+    <string name="add">추가</string>
+    <string name="empty_list">할 일이 없습니다.</string>
+    <string name="delete">삭제</string>
+    <string name="rename">이름 변경</string>
+    <string name="save">저장</string>
+    <string name="cancel">취소</string>
+    <string name="invalid_title">1자 이상 200자 이하로 입력하세요.</string>
+    <string name="sync_failed">동기화하지 못했습니다. 변경한 내용은 보관했다가 나중에 보냅니다.</string>
+</resources>
