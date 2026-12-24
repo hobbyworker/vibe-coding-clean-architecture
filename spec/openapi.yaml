@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: To-do sync API
+  version: 1.0.0
+  description: >
+    The API the server implements and the app calls.
+    See README.md in this folder for the rules behind it.
+  license:
+    name: MIT
+    identifier: MIT
+paths:
+  /health:
+    get:
+      summary: Whether the server is up
+      operationId: getHealth
+      responses:
+        '200':
+          description: The server is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                additionalProperties: false
+  /todos/changes:
+    get:
+      summary: The to-dos changed after a revision
+      description: >
+        Every to-do whose revision is greater than `since`, ordered by revision,
+        deleted ones included. No paging.
+      operationId: getChanges
+      parameters:
+        - name: since
+          in: query
+          required: false
+          description: >
+            The latest revision the app already has. 0 or absent means everything.
+            Decimal digits only, given at most once, up to 9223372036854775807.
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: The changes and the latest revision on the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Changes'
+        '400':
+          $ref: '#/components/responses/Error'
+    post:
+      summary: Send changed to-dos
+      description: >
+        Each to-do replaces the one with the same id and gets the next revision,
+        in the order given. If any to-do is invalid, nothing is stored.
+      operationId: pushChanges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Push'
+      responses:
+        '200':
+          description: The accepted to-dos with their revisions, and the latest revision.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Changes'
+        '400':
+          $ref: '#/components/responses/Error'
+components:
+  schemas:
+    TodoChange:
+      type: object
+      description: A to-do as an app sends it.
+      required: [id, title, isDone, updatedAt, deleted]
+      properties:
+        id:
+          type: string
+          format: uuid
+          pattern: '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$'
+          description: >
+            UUID made by the device that created the to-do. Either case is accepted;
+            the server keeps it in lowercase.
+        title:
+          type: string
+          description: >
+            The server removes leading and trailing whitespace (the 25 Unicode White_Space
+            characters, see README.md); the result must be 1–200 Unicode code points.
+            A title with an unpaired UTF-16 surrogate is an invalid request.
+        isDone:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$'
+          description: >
+            RFC 3339 with seconds and a time zone, in the years 0001–9999 as written and in UTC,
+            for example 2026-12-03T10:15:30.123Z or 2026-12-03T19:15:30.123+09:00.
+            The server keeps milliseconds and returns UTC with a Z.
+        deleted:
+          type: boolean
+      additionalProperties: false
+    Todo:
+      description: A to-do as the server stores and returns it.
+      allOf:
+        - $ref: '#/components/schemas/TodoChange'
+        - type: object
+          required: [revision]
+          properties:
+            revision:
+              type: integer
+              minimum: 1
+              description: Given by the server; higher means received later.
+    Push:
+      type: object
+      required: [changes]
+      properties:
+        changes:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/TodoChange'
+      additionalProperties: false
+    Changes:
+      type: object
+      required: [changes, latestRevision]
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Todo'
+        latestRevision:
+          type: integer
+          minimum: 0
+          description: The highest revision on the server; 0 when it has none.
+      additionalProperties: false
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, invalid_title]
+            message:
+              type: string
+          additionalProperties: false
+      additionalProperties: false
+  responses:
+    Error:
+      description: >
+        The request was refused. `invalid_title` when a title breaks the rule,
+        `invalid_request` for anything else (missing or extra fields, a value not in
+        the form README.md gives, a bad `since`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
